@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ilha Sombria</title>
+<style>
+  :root { --bg: #0d0b12; --texto: #efe6d2; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--texto); overflow: hidden;
+               font-family: system-ui, -apple-system, "Segoe UI", sans-serif; touch-action: none;
+               -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+  #carregando { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; text-align: center; }
+  code { background: #221a2a; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="carregando">Carregando…</div>
+<canvas id="tela"></canvas>
+<!-- metadados do atlas (gerados por ferramentas/montar_atlas.py; não vão para o GitHub) -->
+<script src="atlas/assassino.js"></script>
+<script src="atlas/organismo.js"></script>
+<script src="atlas/serafim.js"></script>
+<script src="atlas/vfx.js"></script>
+<!-- jogo -->
+<script src="js/base.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/exploracao.js"></script>
+<script src="js/batalha.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/principal.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Coloque aqui os .zip (ou as pastas extraídas) dos packs da elie automata:
+
+  - Black-Assassin-FREE
+  - floating-eldritch-organism-COMPLETE-FREE
+  - demonic-gothic-seraph-COMPLETE-FREE
+  - sanctuary-seraph-VFX-FREE
+
+Depois, na pasta jogo/, rode:  python ferramentas/montar_atlas.py
+
+Estes arquivos NÃO vão para o GitHub (veja .gitignore): a licença dos packs
+proíbe redistribuir os arquivos originais.

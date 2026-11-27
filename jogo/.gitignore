@@ -1,0 +1,9 @@
+# Arte dos packs da elie automata: a licença proíbe redistribuir os arquivos.
+# Cada pessoa baixa os packs no itch.io e gera o atlas localmente.
+packs/*
+!packs/LEIA-ME.txt
+atlas/
+dist/
+testes/
+node_modules/
+__pycache__/
