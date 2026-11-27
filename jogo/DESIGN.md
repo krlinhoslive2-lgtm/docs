@@ -23,7 +23,7 @@
 - Vai do nível 1 ao **60** na primeira versão.
 - Ganha XP em: estágios de PVE (principal), missões diárias e construções concluídas.
 - **Nível máximo de cada herói = nível da conta.**
-- Cada nível libera algo novo (veja a tabela da cidade) e dá uma recompensa pequena (cristais e ouro).
+- Cada nível libera algo novo (veja a tabela da cidade) e dá uma recompensa pequena (diamantes e ouro).
 
 XP para o próximo nível: `100 × nível^1.5` (nível 1→2 = 100 · 10→11 ≈ 3.160 · 30→31 ≈ 16.400).
 
@@ -48,7 +48,7 @@ XP para o próximo nível: `100 × nível^1.5` (nível 1→2 = 100 · 10→11 �
 |---|---|---|---|---|
 | 1 | **Castelo do Brasão** | 1 | Centro da cidade. O nível dele limita o nível dos outros prédios | ✅ |
 | 2 | **Salão dos Heróis** | 1 | Lista de heróis, montar o time de 3, subir de nível, equipar | ✅ |
-| 3 | **Altar de Invocação** | 2 | Gacha: invocar heróis com cristais | ✅ |
+| 3 | **Altar de Invocação** | 2 | Gacha: invocar heróis com diamantes | ✅ |
 | 4 | **Armazém** | 3 | Aumenta o limite de recursos guardados | ✅ |
 | 5 | **Serraria** | 3 | Produz madeira por hora | ✅ |
 | 6 | **Mina** | 4 | Produz pedra/ferro por hora | ✅ |
@@ -62,7 +62,7 @@ XP para o próximo nível: `100 × nível^1.5` (nível 1→2 = 100 · 10→11 �
 **Recursos:**
 - **Ouro:** construir, pesquisar e melhorar.
 - **Madeira** e **Pedra:** construir.
-- **Cristais:** invocar heróis. Vêm de níveis da conta, chefes e missões.
+- **Diamantes:** invocar heróis. Vêm de níveis da conta, chefes e missões, ou de compra.
 - **Essência:** pesquisar e melhorar equipamentos. Vem de desmontar equipamentos.
 
 ### O que o pack de prédios precisa ter
@@ -79,7 +79,20 @@ Se o pack tiver menos prédios, juntamos funções (ex.: Armazém dentro do Cast
 - **Chances do Altar:** R 70% · SR 25% · SSR 5%. **Garantia (pity):** 1 SSR a cada 60 invocações sem SSR.
 - **Herói repetido** vira **fragmentos** que sobem **estrelas** (★1→★5, +atributos).
 - Cada herói tem: classe (Assassino, Guardião, Mago, Suporte…), atributos base, 2 a 3 habilidades e **brasão** próprio (ícone de coleção).
-- **As chances ficam sempre visíveis no Altar.** Se um dia houver compra com dinheiro real, gacha tem regras e discussões legais em vários países (inclusive no Brasil). Por enquanto, só cristais ganhos jogando.
+- **As chances ficam sempre visíveis no Altar.**
+
+### Monetização (decidido: diamantes grátis ou pagos)
+- **Diamantes** são a moeda do gacha. Dá para ganhar jogando (níveis da conta, chefes, missões, arena) ou comprar.
+- **Pacotes sugeridos:** pacotes de diamantes, **passe mensal** (diamantes por dia durante 30 dias), **passe de temporada** (trilha grátis + trilha paga) e pacotes de "primeira compra".
+- **O que pode ser vendido sem estragar a arena:** diamantes, aparências (skins e brasões), aceleração de obras. Evitar vender equipamento lendário direto.
+- **Pagamento:** em app de celular, a Google Play e a App Store exigem o sistema de cobrança delas para itens digitais (comissão de 15–30%). No navegador, usar um processador como Stripe ou Mercado Pago.
+
+### Pontos legais e de loja (verificar com um advogado antes de lançar)
+- **Brasil — ECA Digital (Lei 15.211/2025):** proíbe "caixas de recompensa" (loot boxes) em jogos destinados a crianças e adolescentes ou com acesso provável por eles. Na prática, o gacha pago exige **classificação 18+** e verificação de idade, ou um modelo **sem sorteio pago** para menores (ex.: invocação paga só com resultado conhecido).
+- **Google Play e App Store:** obrigam a **mostrar as chances** de cada item antes da compra.
+- **Outros países** (Bélgica, Holanda, China, Japão…) têm regras próprias sobre loot boxes. Lançar primeiro só no Brasil simplifica.
+- **Termos de uso, política de privacidade e LGPD** são necessários quando houver contas e pagamentos.
+- **Arte:** as licenças da elie automata permitem uso comercial, com crédito obrigatório. Conferir cada pack novo antes de usar.
 
 ## 5. PVE e equipamentos
 - **Campanha:** capítulos de 10 estágios (o 10º é chefe), cada um numa arena tática. Até 3 estrelas por estágio (vencer · sem perder herói · em até N turnos).
@@ -125,5 +138,6 @@ São melhorias permanentes, válidas para **todos** os heróis. É a "base" para
 ## 9. Pendências (decidir com o time)
 - [ ] Lista final de prédios conforme o que existe no pack de construção
 - [ ] Heróis da primeira versão (dos packs gratuitos enviados) e a classe de cada um
-- [ ] Nome dos recursos e da moeda do gacha
-- [ ] Haverá compras com dinheiro real algum dia? (muda o design do gacha e as obrigações legais)
+- [ ] Nome dos recursos
+- [x] Monetização: diamantes grátis ou pagos (veja a seção 4)
+- [ ] Classificação etária e modelo do gacha para menores (ECA Digital)
