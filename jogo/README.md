@@ -2,7 +2,7 @@
 
 RPG tático 2.5D em pixel art, com batalhas por turnos numa grade isométrica. Feito em HTML + JavaScript puro (Canvas 2D, sem bibliotecas). A ideia é crescer para um jogo de **coleção de heróis (gacha) + arena + turnos**, com tema medieval sombrio.
 
-Arte: **elie automata** (veja [CREDITOS.md](CREDITOS.md)).
+Arte: **elie automata** (veja [CREDITOS.md](CREDITOS.md)). Design e planos: [DESIGN.md](DESIGN.md).
 
 ## Como funciona hoje
 - **Exploração livre:** o herói anda pela ilha. Encostar num inimigo inicia a batalha.
