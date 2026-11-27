@@ -5,7 +5,7 @@
 const heroi = {
   spr: "assassino", nome: "Assassino Sombrio", x: CENTRO.x, y: CENTRO.y + 120, dir: "south",
   anim: "idle", t: 0, q: 0, fimAnim: false, flash: 0,
-  vida: 220, vidaMax: 220, mp: 100, mpMax: 100, nivel: 1, xp: 0, xpProx: 100, ouro: 0,
+  vida: 220, vidaMax: 220, mp: 100, mpMax: 100, vel: 13, nivel: 1, xp: 0, xpProx: 100, ouro: 0,
   imune: 1.5,  // segundos sem encontros (logo após uma batalha)
 };
 const inimigosMapa = [];
@@ -89,10 +89,12 @@ function atualizarExploracao(dt) {
 // Junta o inimigo tocado com os vizinhos próximos (até 3) e começa a batalha
 function encontro(e) {
   const grupo = inimigosMapa.filter((o) => o.vivo && dist(o, e) < 380).sort((a, b) => dist(a, e) - dist(b, e)).slice(0, 3);
-  iniciarBatalha(grupo.map((o) => ({ tipo: "organismo", ref: o })));
+  const t = mundoParaTile((heroi.x + e.x) / 2, (heroi.y + e.y) / 2);
+  iniciarBatalha(grupo.map((o) => ({ tipo: "organismo", ref: o })), t);
 }
 function encontroChefe() {
-  iniciarBatalha([{ tipo: "serafim", ref: chefeMapa }, { tipo: "organismo", ref: null }, { tipo: "organismo", ref: null }]);
+  const t = mundoParaTile(ALTAR.x, ALTAR.y);
+  iniciarBatalha([{ tipo: "serafim", ref: chefeMapa }, { tipo: "organismo", ref: null }, { tipo: "organismo", ref: null }], { i: t.i + 2, j: t.j + 2 });
 }
 // chamado pela batalha ao terminar
 function fimDeBatalha(vitoria, participantes) {

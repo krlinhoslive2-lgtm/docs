@@ -1,8 +1,44 @@
-// Teste automático (Playwright): abre o jogo como celular, provoca uma batalha e tira prints.
+// Teste automático (Playwright): abre o jogo como celular, provoca batalhas táticas e tira prints.
 // Uso (na pasta jogo/):  node ferramentas/teste.js [saida] [arquivo.html]
 const { chromium, devices } = require("playwright");
 const path = require("path");
 const fs = require("fs");
+
+// "Jogador robô": anda até o inimigo mais próximo, de preferência para as costas dele, e ataca.
+async function jogarTurno(p, foto, fotos) {
+  return p.evaluate(() => {
+    const b = jogo.batalha, h = b.heroi;
+    const vivos = b.unidades.filter((u) => u.lado === "inimigo" && !u.morto);
+    const alvoMaisPerto = vivos.sort((a, z) => (Math.abs(a.i - h.i) + Math.abs(a.j - h.j)) - (Math.abs(z.i - h.i) + Math.abs(z.j - h.j)))[0];
+    if (b.fase === "menu" && !b.turno.agiu) {
+      // ataca se der
+      for (const acao of (h.mp >= 35 && vivos.length >= 2 ? ["sol", "golpe", "kunai"] : ["golpe", "kunai"])) {
+        jogo.selecionarAcao(acao);
+        if (b.fase === "alvo" && b.vermelho.size) {
+          let melhor = null, nota = -1;
+          for (const c of b.vermelho.values()) {
+            const n = acao === "sol" ? vivos.filter((e) => Math.abs(e.i - c.i) <= 1 && Math.abs(e.j - c.j) <= 1).length : 1;
+            if (n > nota) { nota = n; melhor = c; }
+          }
+          if (acao !== "sol" || nota >= 2) { jogo.tocarCasa(melhor.i, melhor.j); return "atacou:" + acao; }
+        }
+        if (b.fase === "alvo") { jogo.tocarCasa(-99, -99); }  // cancela
+      }
+    }
+    if (b.fase === "menu" && !b.turno.moveu && b.azul) {
+      // anda para a casa vizinha ao alvo mais próxima das costas dele
+      let melhor = null, nota = -1e9;
+      for (const c of b.azul.values()) {
+        const d = Math.max(Math.abs(c.i - alvoMaisPerto.i), Math.abs(c.j - alvoMaisPerto.j));
+        const n = -d * 10 - c.passos;
+        if (n > nota && c.passos > 0) { nota = n; melhor = c; }
+      }
+      if (melhor) { jogo.tocarCasa(melhor.i, melhor.j); return "moveu"; }
+    }
+    jogo.selecionarAcao("esperar");
+    return "fim";
+  });
+}
 
 (async () => {
   const saida = process.argv[2] || "testes";
@@ -21,53 +57,49 @@ const fs = require("fs");
     await p.waitForTimeout(800);
     await foto("01_exploracao");
 
-    // anda até o inimigo mais próximo para provocar o encontro
+    const lutar = async (prefixo) => {
+      const tiradas = new Set();
+      let acoes = 0;
+      while (acoes < 80) {
+        const fase = await p.evaluate(() => (jogo.batalha ? jogo.batalha.fase : "acabou"));
+        if (fase === "acabou" || fase === "fim") break;
+        const vez = await p.evaluate(() => jogo.batalha.atual === jogo.batalha.heroi && !!jogo.batalha.resolver);
+        if (vez && fase === "menu") {
+          if (!tiradas.has("mover")) { await p.waitForTimeout(200); await foto(`${prefixo}_a_sua_vez`); tiradas.add("mover"); }
+          const r = await jogarTurno(p);
+          acoes++;
+          if (r.startsWith("atacou") && !tiradas.has(r)) { await p.waitForTimeout(r.includes("sol") ? 450 : 260); await foto(`${prefixo}_b_${r.replace(":", "_")}`); tiradas.add(r); }
+        } else if (fase === "inimigo" && !tiradas.has("inimigo")) {
+          await p.waitForTimeout(900); await foto(`${prefixo}_c_turno_inimigo`); tiradas.add("inimigo");
+        }
+        const extra = await p.evaluate(() => jogo.batalha && jogo.batalha.aviso && jogo.batalha.aviso.texto === "Turno extra!");
+        if (extra && !tiradas.has("extra")) { await foto(`${prefixo}_d_turno_extra`); tiradas.add("extra"); }
+        await p.waitForTimeout(120);
+      }
+      await p.waitForFunction(() => jogo.batalha && jogo.batalha.banner && jogo.batalha.banner.t > 0.5, null, { timeout: 15000 }).catch(() => {});
+      await foto(`${prefixo}_e_resultado`);
+      await p.waitForFunction(() => !jogo.batalha, null, { timeout: 15000 });
+      return acoes;
+    };
+
+    // anda até o inimigo mais próximo
     await p.evaluate(() => { window.__seguir = setInterval(() => {
       const h = jogo.heroi, e = jogo.inimigosMapa[0], dx = e.x - h.x, dy = e.y - h.y, d = Math.hypot(dx, dy);
       window.__entrada = jogo.batalha ? { x: 0, y: 0, forca: 0 } : { x: dx / d, y: dy / d, forca: 1 };
     }, 30); });
-    await p.waitForFunction(() => jogo.batalha && jogo.batalha.fase === "escolher", null, { timeout: 20000 });
+    await p.waitForFunction(() => jogo.batalha && jogo.batalha.fase === "menu", null, { timeout: 20000 });
     await p.evaluate(() => { clearInterval(window.__seguir); window.__entrada = { x: 0, y: 0, forca: 0 }; });
-    await p.waitForTimeout(300);
-    await foto("02_sua_vez");
+    const a1 = await lutar("02");
+    await p.waitForTimeout(400);
+    await foto("03_de_volta");
 
-    // joga até acabar: golpe no 1º turno, sol no 2º, depois golpe/kunai
-    let turno = 0, fotosAtaque = 0;
-    while (true) {
-      const estado = await p.evaluate(() => jogo.batalha ? jogo.batalha.fase : "fim");
-      if (estado === "fim") break;
-      if (estado === "escolher") {
-        const acao = turno === 1 ? "sol" : turno % 2 ? "kunai" : "golpe";
-        await p.evaluate((a) => jogo.escolherAcao(a), acao);
-        await p.waitForTimeout(150);
-        const fase = await p.evaluate(() => jogo.batalha && jogo.batalha.fase);
-        if (fase === "alvo") {
-          if (turno === 0) await foto("03_escolher_alvo");
-          await p.evaluate(() => jogo.escolherAlvo(jogo.batalha.inimigos.find((e) => !e.morto)));
-        }
-        turno++;
-        if (fotosAtaque < 2) { await p.waitForTimeout(acao === "golpe" ? 520 : 450); await foto(`04_ataque_${acao}`); fotosAtaque++; }
-      }
-      if (estado === "inimigo" && fotosAtaque === 2) { await p.waitForTimeout(800); await foto("05_turno_inimigo"); fotosAtaque++; }
-      await p.waitForTimeout(100);
-      if (turno > 40) break;
+    let a2 = 0;
+    if (nome === "paisagem") {
+      await p.evaluate(() => { jogo.heroi.imune = 0; jogo.heroi.vida = jogo.heroi.vidaMax; jogo.heroi.mp = jogo.heroi.mpMax; jogo.encontroChefe(); });
+      await p.waitForFunction(() => jogo.batalha && jogo.batalha.fase === "menu", null, { timeout: 20000 });
+      a2 = await lutar("04_chefe");
     }
-    await p.waitForFunction(() => jogo.batalha && jogo.batalha.banner && jogo.batalha.banner.t > 0.5, null, { timeout: 10000 }).catch(() => {});
-    await foto("06_resultado");
-    await p.waitForFunction(() => !jogo.batalha, null, { timeout: 10000 });
-    await p.waitForTimeout(500);
-    await foto("07_de_volta");
-
-    if (nome === "paisagem") {  // luta contra o chefe
-      await p.evaluate(() => { jogo.heroi.imune = 0; jogo.encontroChefe(); });
-      await p.waitForFunction(() => jogo.batalha && jogo.batalha.fase === "escolher", null, { timeout: 20000 });
-      await foto("08_chefe");
-      await p.evaluate(() => jogo.escolherAcao("defender"));
-      await p.waitForFunction(() => jogo.batalha && jogo.batalha.fase === "inimigo" && jogo.batalha.atual.tipo === "serafim", null, { timeout: 20000 }).catch(() => {});
-      await p.waitForTimeout(900);
-      await foto("09_chefe_ataca");
-    }
-    console.log(nome, "turnos:", turno, "erros:", erros.length ? erros : "nenhum");
+    console.log(nome, "ações:", a1, a2, "erros:", erros.length ? erros : "nenhum");
     await ctx.close();
   }
   await nav.close();

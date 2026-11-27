@@ -81,14 +81,24 @@ function gerarChao() {
   }
 }
 
+// Adereços ocupam uma casa inteira do grid: na batalha viram obstáculos
+// (bloqueiam passagem e linha de visão).
 const ADERECOS = [];
+const TILES_BLOQUEADOS = new Set();
+const chaveTile = (i, j) => i + "," + j;
 function gerarAderecos() {
-  const pos = [[2.5, 6.5, "pilar"], [6.5, 2.5, "pilar"], [2.2, 2.2, "pilar"], [7.2, 6.6, "pilar_q"],
-               [13, 4, "pedra"], [4, 14, "pedra"], [15, 15, "pilar_q"], [10, 17, "pedra"], [17, 9, "pedra"], [12, 12, "pedra_p"],
-               [16, 3, "pilar"], [3, 16, "pilar"]];
+  const pos = [
+    // altar do chefe
+    [2, 6, "pilar"], [6, 2, "pilar"], [2, 2, "pilar"], [7, 6, "pilar_q"], [6, 7, "pedra_p"],
+    // ruínas espalhadas (dão cobertura nas arenas)
+    [13, 4, "pedra"], [4, 13, "pedra"], [15, 15, "pilar_q"], [10, 17, "pedra"], [17, 9, "pedra"], [12, 12, "pedra_p"],
+    [16, 3, "pilar"], [3, 16, "pilar"], [9, 6, "pilar_q"], [6, 10, "pedra"], [11, 8, "pedra_p"], [8, 13, "pilar_q"],
+    [14, 10, "pilar"], [13, 14, "pedra"], [17, 13, "pedra_p"], [10, 3, "pedra_p"], [3, 10, "pilar_q"], [15, 6, "pedra_p"],
+  ];
   for (const [i, j, t] of pos) {
     const p = tileParaMundo(i, j);
-    ADERECOS.push({ x: p.x, y: p.y, t, raio: t.startsWith("pilar") ? 30 : 22, fixo: true });
+    ADERECOS.push({ x: p.x, y: p.y, i, j, t, raio: t.startsWith("pilar") ? 30 : 22, fixo: true });
+    TILES_BLOQUEADOS.add(chaveTile(i, j));
   }
 }
 function desenharAderecoSombra(a) {

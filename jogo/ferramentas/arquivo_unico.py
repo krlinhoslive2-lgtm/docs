@@ -1,5 +1,5 @@
 """
-Gera dist/ilha_sombria.html: o jogo inteiro (código + arte) em UM arquivo.
+Gera dist/brasoes_da_arena.html: o jogo inteiro (código + arte) em UM arquivo.
 Serve para abrir no celular (o Android não deixa o navegador ler arquivos vizinhos).
 
 Uso (na pasta jogo/, depois de montar o atlas):  python ferramentas/arquivo_unico.py
@@ -15,7 +15,7 @@ import re
 AQUI = os.path.dirname(os.path.abspath(__file__))
 JOGO = os.path.dirname(AQUI)
 ATLAS = os.path.join(JOGO, "atlas")
-SAIDA = os.path.join(JOGO, "dist", "ilha_sombria.html")
+SAIDA = os.path.join(JOGO, "dist", "brasoes_da_arena.html")
 
 
 def ler(*p):

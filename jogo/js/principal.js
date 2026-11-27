@@ -21,15 +21,16 @@ tela.addEventListener("pointerdown", (ev) => {
   const x = ev.clientX * DPR, y = ev.clientY * DPR;
   tela.setPointerCapture(ev.pointerId);
   if (modo === "batalha" && batalha) {
-    if (botaoCancelar && Math.hypot(x - botaoCancelar.x, y - botaoCancelar.y) < botaoCancelar.r * 1.2) return cancelarAlvo();
-    for (const b of botoesBatalha) if (Math.hypot(x - b.x, y - b.y) < b.r * 1.15) return escolherAcao(b.id);
-    if (batalha.fase === "alvo") escolherAlvo(inimigoNoPonto(telaParaMundo(x, y)));
+    for (const b of botoesBatalha) if (Math.hypot(x - b.x, y - b.y) < b.r * 1.15) return selecionarAcao(b.id);
+    const casa = casaNoPonto(telaParaMundo(x, y));
+    if (casa) { batalha.hover = casa; tocarCasa(casa.i, casa.j); }
     return;
   }
   if (ev.pointerType === "mouse") { entrada.alvoClique = telaParaMundo(x, y); return; }
   toques.set(ev.pointerId, { tipo: "joy", x0: x, y0: y, x, y });
 });
 tela.addEventListener("pointermove", (ev) => {
+  if (ev.pointerType === "mouse" && modo === "batalha" && batalha) batalha.hover = casaNoPonto(telaParaMundo(ev.clientX * DPR, ev.clientY * DPR));
   const t = toques.get(ev.pointerId); if (!t) return;
   t.x = ev.clientX * DPR; t.y = ev.clientY * DPR;
 });
@@ -42,15 +43,9 @@ addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase();
   teclas.add(k);
   if (modo === "batalha" && batalha) {
-    const idx = "12345".indexOf(k);
-    if (idx >= 0) escolherAcao(ORDEM_ACOES[idx]);
-    if (k === "escape") cancelarAlvo();
-    if (batalha.fase === "alvo" && (k === "tab" || k === "arrowright" || k === "arrowleft")) {
-      e.preventDefault();
-      const vivos = inimigosVivos();
-      batalha.alvoTeclado = ((batalha.alvoTeclado || 0) + (k === "arrowleft" ? -1 : 1) + vivos.length) % vivos.length;
-    }
-    if (batalha.fase === "alvo" && k === "enter") escolherAlvo(inimigosVivos()[batalha.alvoTeclado || 0]);
+    const idx = "1234567".indexOf(k);
+    if (idx >= 0) selecionarAcao(MENU[idx]);
+    if (k === "escape") cancelar();
   }
 });
 addEventListener("keyup", (e) => teclas.delete(e.key.toLowerCase()));
@@ -89,8 +84,11 @@ function atualizar(dt) {
   const base = Math.max(1, Math.round(Math.min(W, H) / 560 * 4) / 4);
   let alvo = { x: heroi.x, y: heroi.y - 70 }, z = base;
   if (modo === "batalha" && batalha) {
-    alvo = { x: batalha.centro.x + 45, y: batalha.centro.y - (W > H ? 55 : 40) };
-    z = W > H ? base * 0.86 : base * 0.78;
+    const A = batalha.arena, c = tileParaMundo((A.i0 + A.i1) / 2, (A.j0 + A.j1) / 2);
+    const largArena = (A.i1 - A.i0 + 1) * TILE_W, altArena = (A.j1 - A.j0 + 1) * TILE_H + 170;
+    // a arena inteira cabe entre o HUD de cima e os botões de baixo
+    z = Math.min(W * 0.98 / largArena, H * (W > H ? 0.82 : 0.5) / altArena);
+    alvo = { x: c.x + (W > H ? 40 / z : 0), y: c.y - 45 - (W > H ? 0 : H * 0.07 / z) };
   }
   cam.z += (z - cam.z) * Math.min(1, dt * 4);
   cam.x += (alvo.x - cam.x) * Math.min(1, dt * 5);
@@ -133,7 +131,7 @@ carregarTudo().then(() => {
   layout(); gerarChao(); gerarAderecos(); iniciarExploracao();
   requestAnimationFrame(laco);
   // ganchos para testes automáticos
-  window.jogo = { heroi, inimigosMapa, chefeMapa, cam, get batalha() { return batalha; }, escolherAcao, escolherAlvo, encontroChefe, pausar: (v) => (pausado = v) };
+  window.jogo = { heroi, inimigosMapa, chefeMapa, cam, get batalha() { return batalha; }, selecionarAcao, tocarCasa, encontroChefe, pausar: (v) => (pausado = v) };
   window.pronto = true;
 }).catch((e) => {
   document.getElementById("carregando").innerHTML =

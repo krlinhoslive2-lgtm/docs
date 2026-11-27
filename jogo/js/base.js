@@ -1,8 +1,10 @@
 "use strict";
 // ============================================================================================
+//  BRASÕES DA ARENA
 //  BASE — constantes, carregamento do atlas, utilidades e desenho de sprites
 //  Arte: elie automata (crédito obrigatório pela licença dos packs)
 // ============================================================================================
+const NOME_JOGO = "Brasões da Arena";
 const DIRS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
 const TILE_W = 128, TILE_H = 64, N = 20;   // mapa isométrico N x N
 const tela = document.getElementById("tela");
